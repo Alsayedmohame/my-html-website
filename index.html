@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شاشة صراف آلي تفاعلية | بنك الازدهار</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+        :root {
+            --atm-bg: #1e293b;
+            --screen-bg: #0f172a;
+            --screen-text: #38bdf8;
+            --btn-gray: #64748b;
+            --bank-gold: #dac0a3;
+            --bank-blue: #0f2c59;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* جسم ماكينة الـ ATM الخارجي */
+        .atm-container {
+            background-color: #334155;
+            border: 10px solid #475569;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .atm-header {
+            text-align: center;
+            color: var(--bank-gold);
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* منطقة الشاشة والأزرار الجانبية */
+        .interface-grid {
+            display: grid;
+            grid-template-columns: 80px 1fr 80px;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* الأزرار الميكانيكية الجانبية */
+        .side-buttons {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 320px;
+        }
+
+        .atm-btn {
+            background: linear-gradient(135deg, #94a3b8, #475569);
+            border: 2px solid #1e293b;
+            border-radius: 8px;
+            height: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px #1e293b;
+            transition: all 0.1s;
+        }
+
+        .atm-btn:active {
+            box-shadow: 0 1px #1e293b;
+            transform: translateY(3px);
+        }
+
+        /* شاشة الصراف الآلي */
+        .atm-screen {
+            background-color: var(--screen-bg);
+            border: 6px solid #1e293b;
+            border-radius: 10px;
+            height: 400px;
+            padding: 20px;
+            color: var(--screen-text);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            padding-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .screen-main {
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen-main h2 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .screen-main input {
+            background: #1e293b;
+            border: 2px solid var(--screen-text);
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 20px;
+            width: 200px;
+            letter-spacing: 2px;
+        }
+
+        /* خيارات الشاشة المحاذية تماماً للأزرار الجانبية */
+        .screen-options {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 320px;
+            width: 100%;
+            position: absolute;
+            top: 50px;
+            left: 0;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+
+        .option-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 50px;
+        }
+
+        .option-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--screen-text);
+        }
+
+        .right-align { text-align: right; width: 50%; }
+        .left-align { text-align: left; width: 50%; }
+
+        /* لوحة المفاتيح السفلية */
+        .atm-keyboard {
+            background-color: #1e293b;
+            border-radius: 10px;
+            margin-top: 30px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .num-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .key {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+            border: 1px solid #94a3b8;
+            color: #334155;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 3px #64748b;
+        }
+
+        .key:active {
+            box-shadow: 0 1px #64748b;
+            transform: translateY(2px);
+        }
+
+        .action-pad {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            color: white;
+            box-shadow: 0 3px rgba(0,0,0,0.3);
+        }
+
+        .btn-cancel { background-color: #ef4444; }
+        .btn-clear { background-color: #f59e0b; }
+        .btn-enter { background-color: #10b981; }
+
+        .action-btn:active { transform: translateY(2px); box-shadow: 0 1px rgba(0,0,0,0.3); }
+
+        /* فتحة إخراج النقود */
+        .cash-slot {
+            background-color: #0f172a;
+            height: 15px;
+            border-radius: 5px;
+            margin-top: 25px;
+            border: 2px solid #475569;
+            box-shadow: inset 0 3px 5px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .cash-slot::after {
+            content: 'فتحة خروج ودخول النقود CASH SLOT';
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #94a3b8;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="atm-container">
+        <div class="atm-header">🏦 جهاز الصراف الآلي - بنك الازدهار الرقمي</div>
+        
+        <div class="interface-grid">
+            <div class="side-buttons">
+                <button class="atm-btn" onclick="pressSideButton('R1')"></button>
+                <button class="atm-btn" onclick="pressSideButton('R2')"></button>
+                <button class="atm-btn" onclick="pressSideButton('R3')"></button>
+                <button class="atm-btn" onclick="pressSideButton('R4')"></button>
+            </div>
+
+            <div class="atm-screen" id="screen">
+                </div>
+
+            <div class="side-buttons">
+                <button class="atm-btn" onclick="pressSideButton('L1')"></button>
+                <button class="atm-btn" onclick="pressSideButton('L2')"></button>
+                <button class="atm-btn" onclick="pressSideButton('L3')"></button>
+                <button class="atm-btn" onclick="pressSideButton('L4')"></button>
+            </div>
+        </div>
+
+        <div class="atm-keyboard">
+            <div class="num-pad">
+                <div class="key" onclick="pressKey('1')">1</div>
+                <div class="key" onclick="pressKey('2')">2</div>
+                <div class="key" onclick="pressKey('3')">3</div>
+                <div class="key" onclick="pressKey('4')">4</div>
+                <div class="key" onclick="pressKey('5')">5</div>
+                <div class="key" onclick="pressKey('6')">6</div>
+                <div class="key" onclick="pressKey('7')">7</div>
+                <div class="key" onclick="pressKey('8')">8</div>
+                <div class="key" onclick="pressKey('9')">9</div>
+                <div class="key" style="background:#94a3b8;">*</div>
+                <div class="key" onclick="pressKey('0')">0</div>
+                <div class="key" style="background:#94a3b8;">#</div>
+            </div>
+            <div class="action-pad">
+                <button class="action-btn btn-cancel" onclick="cancelAction()">إلغاء CANCEL</button>
+                <button class="action-btn btn-clear" onclick="clearAction()">مسح CLEAR</button>
+                <button class="action-btn btn-enter" onclick="enterAction()">إدخال ENTER</button>
+            </div>
+        </div>
+
+        <div class="cash-slot"></div>
+    </div>
+
+    <script>
+        // بيانات الحساب الافتراضية
+        let account = {
+            pin: "1234",
+            balance: 7500,
+            name: "أحمد محمد"
+        };
+
+        let currentScreen = 'WELCOME';
+        let inputBuffer = ''; 
+
+        // تشغيل الشاشة لأول مرة
+        updateScreen();
+
+        function updateScreen() {
+            const screen = document.getElementById('screen');
+            
+            // الهيكل الثابت للشاشة (العنوان العلوي)
+            let headerHtml = `
+                <div class="screen-header">
+                    <span>بنك الازدهار الآلي</span>
+                    <span>الرصيد: ${account.balance} ج.م/ريال</span>
+                </div>
+            `;
+
+            let mainHtml = '';
+            let optionsHtml = '';
+
+            if (currentScreen === 'WELCOME') {
+                mainHtml = `
+                    <div class="screen-main">
+                        <h2>مرحباً بك في بنك الازدهار</h2>
+                        <p style="color:#fff;">الرجاء الضغط على زر "إدخال ENTER" بالأسفل للبدء</p>
+                    </div>
+                `;
+            } 
+            else if (currentScreen === 'PIN_INPUT') {
+                mainHtml = `
+                    <div class="screen-main">
+                        <h2>الرجاء إدخال الرمز السري (PIN)</h2>
+                        <input type="password" value="${'*'.repeat(inputBuffer.length)}" placeholder="••••" disabled>
+                        <p style="font-size:12px; margin-top:10px; color:rgba(56,189,248,0.6)">الرمز الافتراضي للتجربة هو: 1234 ثم اضغط ENTER</p>
+                    </div>
+                `;
+            } 
+            else if (currentScreen === 'MAIN_MENU') {
+                mainHtml = `
+                    <div class="screen-main" style="justify-content: flex-start; margin-top: 20px;">
+                        <h2>أهلاً بك يا ${account.name}</h2>
+                        <p style="color: #fff; font-size:14px;">اختر العملية المطلوبة عبر الأزرار الجانبية</p>
+                    </div>
+                `;
+                // هنا نقوم بمحاذاة النصوص مع الأزرار الجانبية الأربعة تماماً
+                optionsHtml = `
+                    <div class="screen-options">
+                        <div class="option-row">
+                            <div class="option-text right-align">▶ سحب نقدي</div>
+                            <div class="option-text left-align" style="text-align:left;">استعلام عن الرصيد ◀</div>
+                        </div>
+                        <div class="option-row">
+                            <div class="option-text right-align">▶ إيداع نقدي</div>
+                            <div class="option-text left-align" style="text-align:left;">خروج ◀</div>
+                        </div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align"></div>
+                        </div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align"></div>
+                        </div>
+                    </div>
+                `;
+            } 
+            else if (currentScreen === 'WITHDRAW_MENU') {
+                mainHtml = `
+                    <div class="screen-main" style="justify-content: flex-start; margin-top: 20px;">
+                        <h2>اختر المبلغ المراد سحبه</h2>
+                    </div>
+                `;
+                optionsHtml = `
+                    <div class="screen-options">
+                        <div class="option-row">
+                            <div class="option-text right-align">▶ 100</div>
+                            <div class="option-text left-align" style="text-align:left;">500 ◀</div>
+                        </div>
+                        <div class="option-row">
+                            <div class="option-text right-align">▶ 1000</div>
+                            <div class="option-text left-align" style="text-align:left;">مبلغ آخر ◀</div>
+                        </div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align"></div>
+                        </div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align">العودة ◀</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (currentScreen === 'CUSTOM_WITHDRAW') {
+                mainHtml = `
+                    <div class="screen-main">
+                        <h2>أدخل المبلغ المراد سحبه</h2>
+                        <input type="text" value="${inputBuffer}" placeholder="0.00" disabled>
+                        <p style="font-size:12px; margin-top:10px; color:rgba(56,189,248,0.6)">اكتب المبلغ باللوحة ثم اضغط ENTER</p>
+                    </div>
+                `;
+                optionsHtml = `
+                    <div class="screen-options">
+                        <div class="option-row"></div><div class="option-row"></div><div class="option-row"></div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align" style="text-align:left;">العودة ◀</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (currentScreen === 'DEPOSIT_INPUT') {
+                mainHtml = `
+                    <div class="screen-main">
+                        <h2>أدخل المبلغ المراد إيداعه</h2>
+                        <input type="text" value="${inputBuffer}" placeholder="0.00" disabled>
+                        <p style="font-size:12px; margin-top:10px; color:rgba(56,189,248,0.6)">اكتب المبلغ باللوحة ثم اضغط ENTER</p>
+                    </div>
+                `;
+                optionsHtml = `
+                    <div class="screen-options">
+                        <div class="option-row"></div><div class="option-row"></div><div class="option-row"></div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align" style="text-align:left;">العودة ◀</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (currentScreen === 'BALANCE_DISPLAY') {
+                mainHtml = `
+                    <div class="screen-main">
+                        <h2>رصيدك الحالي المتاح هو:</h2>
+                        <h1 style="color:#10b981; font-size: 40px; margin: 15px 0;">${account.balance} ج.م/ريال</h1>
+                    </div>
+                `;
+                optionsHtml = `
+                    <div class="screen-options">
+                        <div class="option-row"></div><div class="option-row"></div><div class="option-row"></div>
+                        <div class="option-row">
+                            <div class="option-text right-align"></div>
+                            <div class="option-text left-align" style="text-align:left;">العودة للقائمة ◀</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (currentScreen === 'SUCCESS') {
+                mainHtml = `
+                    <div class="screen-main">
+                        <h2 style="color:#10b981;">تمت العملية بنجاح!</h2>
+                        <p style="color:#fff; margin-top:10px;">جاري تحديث الحساب...</p>
+                    </div>
+                `;
+                // العودة التلقائية للقائمة الرئيسية بعد 3 ثوانٍ
+                setTimeout(() => {
+                    currentScreen = 'MAIN_MENU';
+                    updateScreen();
+                }, 2500);
+            }
+
+            screen.innerHTML = headerHtml + mainHtml + optionsHtml;
+        }
+
+        // لوحة المفاتيح السفلية
+        function pressKey(num) {
+            if (currentScreen === 'PIN_INPUT' && inputBuffer.length < 4) {
+                inputBuffer += num;
+            } else if (currentScreen === 'CUSTOM_WITHDRAW' || currentScreen === 'DEPOSIT_INPUT') {
+                // منع كتابة أرقام غير منطقية في المبالغ
+                if (inputBuffer === '' && num === '0') return;
+                inputBuffer += num;
+            }
+            updateScreen();
+        }
+
+        function clearAction() {
+            inputBuffer = '';
+            updateScreen();
+        }
+
+        function cancelAction() {
+            inputBuffer = '';
+            currentScreen = 'WELCOME';
+            updateScreen();
+        }
+
+        function enterAction() {
+            if (currentScreen === 'WELCOME') {
+                currentScreen = 'PIN_INPUT';
+            } 
+            else if (currentScreen === 'PIN_INPUT') {
+                if (inputBuffer === account.pin) {
+                    currentScreen = 'MAIN_MENU';
+                } else {
+                    alert('الرمز السري خاطئ! الرمز الصحيح للتجربة هو: 1234');
+                }
+                inputBuffer = '';
+            } 
+            else if (currentScreen === 'CUSTOM_WITHDRAW') {
+                let amount = parseInt(inputBuffer);
+                if (amount > 0 && amount <= account.balance) {
+                    account.balance -= amount;
+                    currentScreen = 'SUCCESS';
+                } else {
+                    alert('عذراً، الرصيد غير كافٍ أو القيمة المدخلة غير صحيحة.');
+                }
+                inputBuffer = '';
+            }
+            else if (currentScreen === 'DEPOSIT_INPUT') {
+                let amount = parseInt(inputBuffer);
+                if (amount > 0) {
+                    account.balance += amount;
+                    currentScreen = 'SUCCESS';
+                } else {
+                    alert('الرجاء إدخال مبلغ صحيح للإيداع.');
+                }
+                inputBuffer = '';
+            }
+            updateScreen();
+        }
+
+        // التحكم عبر الأزرار الجانبية (تم ضبطها لتطابق النصوص والأسطر)
+        function pressSideButton(btn) {
+            // القائمة الرئيسية
+            if (currentScreen === 'MAIN_MENU') {
+                if (btn === 'R1') currentScreen = 'WITHDRAW_MENU';     // زر سحب نقدي (اليمين الأول)
+                if (btn === 'L1') currentScreen = 'BALANCE_DISPLAY';    // زر استعلام الرصيد (اليسار الأول)
+                if (btn === 'R2') currentScreen = 'DEPOSIT_INPUT';     // زر إيداع نقدي (اليمين الثاني)
+                if (btn === 'L2') cancelAction();                      // زر خروج (اليسار الثاني)
+            }
+            // قائمة المبالغ السريعة للسحب
+            else if (currentScreen === 'WITHDRAW_MENU') {
+                if (btn === 'R1') executeFastWithdraw(100);            // سحب 100
+                if (btn === 'L1') executeFastWithdraw(500);            // سحب 500
+                if (btn === 'R2') executeFastWithdraw(1000);           // سحب 1000
+                if (btn === 'L2') currentScreen = 'CUSTOM_WITHDRAW';   // مبلغ آخر
+                if (btn === 'L4') currentScreen = 'MAIN_MENU';         // العودة (اليسار الأخير)
+            }
+            // شاشات العودة الأخرى
+            else if ((currentScreen === 'BALANCE_DISPLAY' || currentScreen === 'CUSTOM_WITHDRAW' || currentScreen === 'DEPOSIT_INPUT') && btn === 'L4') {
+                inputBuffer = '';
+                currentScreen = 'MAIN_MENU';
+            }
+            updateScreen();
+        }
+
+        function executeFastWithdraw(amount) {
+            if (amount <= account.balance) {
+                account.balance -= amount;
+                currentScreen = 'SUCCESS';
+            } else {
+                alert('عذراً، الرصيد المتاح في حسابك غير كافٍ!');
+            }
+            updateScreen();
+        }
+    </script>
+</body>
+</html>
